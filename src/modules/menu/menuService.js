@@ -4,6 +4,16 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
+import {
+
+  validateName,
+
+  validatePrice,
+
+  validateRequired
+
+} from "../../utils/validator.js";
+
 // File paths
 
 const __filename = fileURLToPath(import.meta.url);
@@ -178,13 +188,19 @@ export async function addMenuItem(
 
   const menu = await readMenu();
 
-  if (typeof name !== "string" || !name.trim()) {
+  if (!validateName(name)) {
 
     throw new Error("Name is required.");
 
   }
 
-  if (typeof description !== "string" || !description.trim()) {
+  if (
+
+    typeof description !== "string" ||
+
+    !validateRequired(description)
+
+  ) {
 
     throw new Error("Description is required.");
 
@@ -200,9 +216,7 @@ export async function addMenuItem(
 
     typeof price !== "number" ||
 
-    !Number.isFinite(price) ||
-
-    price <= 0
+    !validatePrice(price)
 
   ) {
 
@@ -292,7 +306,7 @@ export async function updateMenuItem(id, updates) {
 
     updates.name !== undefined &&
 
-    (typeof updates.name !== "string" || !updates.name.trim())
+    !validateName(updates.name)
 
   ) {
 
@@ -308,7 +322,7 @@ export async function updateMenuItem(id, updates) {
 
       typeof updates.description !== "string" ||
 
-      !updates.description.trim()
+      !validateRequired(updates.description)
 
     )
 
@@ -338,9 +352,7 @@ export async function updateMenuItem(id, updates) {
 
       typeof updates.price !== "number" ||
 
-      !Number.isFinite(updates.price) ||
-
-      updates.price <= 0
+      !validatePrice(updates.price)
 
     )
 
