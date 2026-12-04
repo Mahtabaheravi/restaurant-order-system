@@ -62,3 +62,51 @@ export function findTablesForParty(partySize) {
 
   return suitable;
 }
+
+function updateTableFields(tableId, changes) {
+  const tables = readTables();
+  const index = tables.findIndex((table) => table.id === tableId);
+
+  if (index === -1) {
+    return { success: false, message: "Table not found" };
+  }
+
+  tables[index] = { ...tables[index], ...changes };
+  saveTables(tables);
+
+  return { success: true, table: tables[index] };
+}
+
+export function assignTable(tableId, orderId) {
+  const table = getTableById(tableId);
+
+  if (!table) {
+    return { success: false, message: "Table not found" };
+  }
+
+  if (table.status !== "free") {
+    return { success: false, message: "Table is not free" };
+  }
+
+  return updateTableFields(tableId, {
+    status: "occupied",
+    currentOrderId: orderId,
+  });
+}
+
+export function freeTable(tableId) {
+  const table = getTableById(tableId);
+
+  if (!table) {
+    return { success: false, message: "Table not found" };
+  }
+
+  if (table.status === "free") {
+    return { success: false, message: "Table is already free" };
+  }
+
+  return updateTableFields(tableId, {
+    status: "free",
+    currentOrderId: null,
+  });
+}
