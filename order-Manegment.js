@@ -4,6 +4,33 @@
 // ******
 
 // Store all orders
+const fs = require("fs");
+const path = require("path");
+const ordersFile = path.join(__dirname, "orders.json");
+function loadOrders() {
+    try {
+        if (fs.existsSync(ordersFile)) {
+            const data = fs.readFileSync(ordersFile, "utf8");
+            orders = JSON.parse(data);
+        }
+    } catch (error) {
+        console.log("Error loading orders:", error.message);
+        orders = [];
+    }
+}
+
+
+function saveOrders() {
+    try {
+        fs.writeFileSync(
+            ordersFile,
+            JSON.stringify(orders, null, 2),
+            "utf8"
+        );
+    } catch (error) {
+        console.log("Error saving orders:", error.message);
+    }
+}
 let orders = [];
 let nextOrderId = 1;
 
@@ -16,24 +43,53 @@ const ORDER_STATUS = {
     PAID: "Paid"
 };
 
+loadOrders();
+
+nextOrderId = orders.reduce(
+    (max, order) => Math.max(max, order.id),
+    0
+) + 1;
+
+
 // 1. Create a new order ***
 function createOrder(customerName, tableNumber) {
 
+    // Validate customer name
+    if (
+        typeof customerName !== "string" ||
+        customerName.trim() === ""
+    ) {
+        console.log("Invalid customer name!");
+        return false;
+    }
+
+    // Validate table number
+    if (
+        !Number.isInteger(tableNumber) ||
+        tableNumber <= 0
+    ) {
+        console.log("Invalid table number!");
+        return false;
+    }
+
     const newOrder = {
         id: nextOrderId++,
-        customerName: customerName,
+        customerName: customerName.trim(),
         tableNumber: tableNumber,
         items: [],
         status: ORDER_STATUS.PLACED
     };
 
     orders.push(newOrder);
+    saveOrders();
 
     console.log("Order created successfully!");
     console.log(newOrder);
 
     return newOrder;
 }
+
+
 
 // 2. Add item to an order ***
 function addItem(orderId, menuItem, quantity = 1) {
@@ -55,8 +111,11 @@ function addItem(orderId, menuItem, quantity = 1) {
         !menuItem.name ||
         typeof menuItem.price !== "number" ||
         menuItem.price < 0 ||
-        !Number.isInteger(quantity) ||
-        quantity <= 0) {
+        !Number.isFinite(menuItem.price) ||
+    menuItem.price <0  ||
+    !Number.isInteger(quantity) ||
+    quantity <=0
+    ) {
         console.log("Invalid menu item or quantity!");
         return false;
     }
@@ -76,6 +135,7 @@ function addItem(orderId, menuItem, quantity = 1) {
         });
     }
 
+    saveOrders();
     console.log("Item added successfully!");
     return true;
 }
@@ -106,6 +166,7 @@ function removeItem(orderId, menuItemId) {
 
     order.items.splice(itemIndex, 1);
 
+    saveOrders();
     console.log("Item removed successfully!");
     return true;
 }
@@ -161,7 +222,7 @@ function updateOrderStatus(orderId, newStatus) {
     }
 
     order.status = newStatus;
-
+    saveOrders();
     console.log("Order status updated:", newStatus);
     return true;
 }
@@ -185,12 +246,12 @@ function displayOrder(orderId) {
 
     order.items.forEach(item => {
         console.log(
-            `${item.name} x ${item.quantity} = $${item.price * item.quantity}`
+            `${item.name} x ${item.quantity} = AFN ${item.price * item.quantity}`
         );
     });
 
-    console.log("Total: $" + calculateTotal(orderId));
-    console.log("===================================");
+    console.log("Total: AFN" + calculateTotal(orderId));
+    console.log("YOR PAY");
 }
 
 // 7. Get all orders ***
@@ -199,7 +260,13 @@ function getAllOrders() {
 }
 
 // Export functions for team integration ***
-export {
-    createOrder, addItem,removeItem,calculateTotal,updateOrderStatus, displayOrder,getAllOrders,
+    module.exports = {
+    createOrder,
+    addItem,
+    removeItem,
+    calculateTotal,
+    updateOrderStatus,
+    displayOrder,
+    getAllOrders,
     ORDER_STATUS
 };

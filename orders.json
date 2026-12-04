@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "customerName": "Sara",
+    "tableNumber": 3,
+    "items": [],
+    "status": "Placed"
+  },
+  {
+    "id": 2,
+    "customerName": "Ahmad",
+    "tableNumber": 4,
+    "items": [],
+    "status": "Placed"
+  }
+]
