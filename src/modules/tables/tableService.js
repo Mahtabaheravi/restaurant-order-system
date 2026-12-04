@@ -46,3 +46,19 @@ saveTables(tables);
 return { success: true, table: newTable };
 }
 
+
+export function findTablesForParty(partySize) {
+  if (!Number.isInteger(partySize) || partySize <= 0) {
+    return [];
+  }
+
+  const tables = readTables();
+
+  const suitable = tables.filter(
+    (table) => table.status === "free" && table.capacity >= partySize
+  );
+
+  suitable.sort((a, b) => a.capacity - b.capacity);
+
+  return suitable;
+}
