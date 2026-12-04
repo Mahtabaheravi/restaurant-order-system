@@ -12,5 +12,19 @@
     "tableNumber": 4,
     "items": [],
     "status": "Placed"
+  },
+  {
+    "id": 3,
+    "customerName": "Test Customer",
+    "tableNumber": 1,
+    "items": [
+      {
+        "menuItemId": 1,
+        "name": "Burger",
+        "price": 200,
+        "quantity": 1
+      }
+    ],
+    "status": "Preparing"
   }
 ]

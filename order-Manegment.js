@@ -1,4 +1,4 @@
-// ******
+﻿// ******
 // Order Management System
 // Developer 3
 // ******
@@ -105,20 +105,20 @@ function addItem(orderId, menuItem, quantity = 1) {
         console.log("Cannot modify this order!");
         return false;
     }
-
-    if (!menuItem ||
-        !menuItem.id ||
-        !menuItem.name ||
-        typeof menuItem.price !== "number" ||
-        menuItem.price < 0 ||
-        !Number.isFinite(menuItem.price) ||
-    menuItem.price <0  ||
+    if (
+    !menuItem ||
+    !menuItem.id ||
+    typeof menuItem.name !== "string" ||
+    menuItem.name.trim() === "" ||
+    typeof menuItem.price !== "number" ||
+    !Number.isFinite(menuItem.price) ||
+    menuItem.price < 0 ||
     !Number.isInteger(quantity) ||
     quantity <=0
-    ) {
-        console.log("Invalid menu item or quantity!");
-        return false;
-    }
+) {
+    console.log("Invalid menu item or quantity!");
+    return false;
+}
 
     const existingItem = order.items.find(
         item => item.menuItemId === menuItem.id
@@ -246,12 +246,13 @@ function displayOrder(orderId) {
 
     order.items.forEach(item => {
         console.log(
-            `${item.name} x ${item.quantity} = AFN ${item.price * item.quantity}`
+            `${item.name} x  ${item.quantity} 
+            = AFN ${item.price * item.quantity}`
         );
     });
 
     console.log("Total: AFN" + calculateTotal(orderId));
-    console.log("YOR PAY");
+    console.log("YOur  PAid");
 }
 
 // 7. Get all orders ***
@@ -270,3 +271,5 @@ function getAllOrders() {
     getAllOrders,
     ORDER_STATUS
 };
+
+
