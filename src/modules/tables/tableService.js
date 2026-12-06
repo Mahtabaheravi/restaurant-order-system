@@ -1,4 +1,3 @@
-import { table } from "console";
 import fs from "fs";
 const filepath = "./src/data/tables.json";
 function readTables() {
@@ -78,6 +77,9 @@ function updateTableFields(tableId, changes) {
 }
 
 export function assignTable(tableId, orderId) {
+    if (typeof orderId !== "string" || orderId.trim() === "") {
+    return { success: false, message: "Order id is required" };
+  }
   const table = getTableById(tableId);
 
   if (!table) {
