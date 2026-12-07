@@ -1,13 +1,23 @@
-[{
+[
+  {
     "id": "TBL-01",
     "number": 1,
-    "capacity":2,
+    "capacity": 2,
     "status": "free",
     "currentOrderId": null
-}, {
+  },
+  {
     "id": "TBL-02",
     "number": 2,
-    "capacity":4,
+    "capacity": 4,
     "status": "free",
     "currentOrderId": null
-}]
+  },
+  {
+    "id": "TBL-99",
+    "number": 99,
+    "capacity": 4,
+    "status": "free",
+    "currentOrderId": null
+  }
+]
