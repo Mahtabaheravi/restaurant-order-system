@@ -1,1 +1,34 @@
-[]
+[
+  {
+    "id": "ITM-0001",
+    "name": "Chicken Burger",
+    "category": "main",
+    "price": 350,
+    "description": "Burger with chicken and cheese",
+    "isAvailable": true
+  },
+  {
+    "id": "ITM-0002",
+    "name": "French Fries",
+    "category": "starter",
+    "price": 150,
+    "description": "Crispy golden french fries",
+    "isAvailable": true
+  },
+  {
+    "id": "ITM-0003",
+    "name": "Chocolate Cake",
+    "category": "dessert",
+    "price": 200,
+    "description": "Chocolate cream cake",
+    "isAvailable": true
+  },
+  {
+    "id": "ITM-0004",
+    "name": "Orange Juice",
+    "category": "drink",
+    "price": 100,
+    "description": "Fresh orange juice",
+    "isAvailable": false
+  }
+]
