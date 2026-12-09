@@ -98,7 +98,7 @@ async function startApp() {
         switch (choice) {
             case "1":
                 if (checkAccess(["manager", "admin", "staff"])) {
-                    await openModule("./modules/menu/menuService.js");
+                    await openModule("./modules/menu/menuInterface.js");
                 }
                 break;
 
