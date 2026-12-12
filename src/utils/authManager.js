@@ -1,56 +1,84 @@
-// authManager.js
-// Login / logout and role checks. app.js uses:
-// login, logout, getCurrentUser, isLoggedIn, hasAccess
-// NOTE: plain-text passwords are only acceptable in a learning project.
-
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const usersFile = path.join(__dirname, "../data/users.json");
-
-let currentUser = null; // the person who is logged in right now
-
-function readUsers() {
-  try {
-    return JSON.parse(fs.readFileSync(usersFile, "utf-8"));
-  } catch (error) {
-    throw new Error("Could not read users.json: " + error.message);
-  }
+import { readData } from "./fileManager.js";
+let currentUser = null;
+// Login user
+export function login(username, password) {
+    if (typeof username !== "string" || typeof password !== "string" || username.trim() === "" || password === "") {
+        return {
+            success: false,
+            message: "Username and password are required."
+        };
+    }
+    const users = readData("users.json");
+    const user = users.find(account => account.username === username.trim() && account.password === password);
+    if (!user) {
+        return {
+            success: false,
+            message: "Invalid username or password."
+        };
+    }
+    if (!["manager", "cashier"].includes(user.role)) {
+        return {
+            success: false,
+            message: "Invalid user role."
+        };
+    }
+    currentUser = { id: user.id, username: user.username, role: user.role};
+    return {
+        success: true,
+        message: "Login successful.",
+        user: { ...currentUser }
+    };
 }
-
-export async function login(username, password) {
-  if (typeof username !== "string" || typeof password !== "string") {
-    return { success: false, message: "Username and password are required" };
-  }
-
-  const users = readUsers();
-  const user = users.find(
-    (u) => u.username === username && u.password === password
-  );
-
-  if (!user) {
-    return { success: false, message: "Wrong username or password" };
-  }
-
-  currentUser = { username: user.username, role: user.role };
-  return { success: true, user: currentUser };
-}
-
+// Logout user
 export function logout() {
-  currentUser = null;
+    if (!currentUser) {
+        return {
+            success: false,
+            message: "No user is logged in."
+        };
+    }
+    currentUser = null;
+    return {
+        success: true,
+        message: "Logout successful."
+    };
 }
 
+// Get current logged-in user
 export function getCurrentUser() {
-  return currentUser;
+    return currentUser ? { ...currentUser } : null;
 }
 
+// Check if a user is logged in
 export function isLoggedIn() {
-  return currentUser !== null;
+    return currentUser !== null;
 }
 
-// hasAccess(["manager", "admin"]) -> true only if the logged-in role is in the list
+// Check user role
+export function hasRole(role) {
+    if (!currentUser) {
+        return false;
+    }
+    return currentUser.role === role;
+}
+
+// Check if user is a manager
+export function isManager() {
+    return hasRole("manager");
+}
+
+// Check if user is a cashier
+export function isCashier() {
+    return hasRole("cashier");
+}
+
+// Check if user has access to a specific role
 export function hasAccess(allowedRoles) {
-  return currentUser !== null && allowedRoles.includes(currentUser.role);
+    if (!currentUser) {
+        return false;
+    }
+    if (!Array.isArray(allowedRoles)) {
+        return false;
+    }
+    return allowedRoles.includes(currentUser.role);
 }

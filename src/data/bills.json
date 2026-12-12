@@ -1,1 +1,32 @@
-[]
+[
+    {
+        "id": "BILL-0001",
+        "orderId": "ORD-TEST",
+        "subtotal": 1000,
+        "discountPercent": 10,
+        "discountAmount": 100,
+        "taxPercent": 10,
+        "taxAmount": 90,
+        "tip": 10,
+        "total": 1000,
+        "status": "paid",
+        "paymentMethod": "Cash",
+        "createdAt": "2026-12-07T06:34:11.830Z",
+        "paidAt": "2026-12-07T08:18:42.896Z"
+    },
+    {
+        "id": "BILL-0002",
+        "orderId": "ORD-TEST-002",
+        "subtotal": 2000,
+        "discountPercent": 0,
+        "discountAmount": 0,
+        "taxPercent": 5,
+        "taxAmount": 100,
+        "tip": 0,
+        "total": 2100,
+        "status": "unpaid",
+        "paymentMethod": null,
+        "createdAt": "2026-12-07T08:21:28.330Z",
+        "paidAt": null
+    }
+]
