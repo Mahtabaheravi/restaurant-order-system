@@ -42,7 +42,7 @@ console.log("2. Register a new table");
 console.log("3. Find tables for a party");
 console.log("4. Assign a table to an order");
 console.log("5. Free a table");
-console.log("6. Back");
+console.log("0. Back");
 }
 
 export async function runTableMenu(ask) {
@@ -74,10 +74,10 @@ try {
   } else if (choice === "5") {
     const tableId = normalizeTableId(await ask("Table id (e.g. TBL-01 or 1): "));
     printResult(freeTable(tableId));
-  } else if (choice === "6") {
+  } else if (choice === "0") {
     running = false;
   } else {
-    console.log("Invalid choice, please type 1-6.");
+    console.log("Invalid choice, please type 0-5.");
   }
 } catch (error) {
   console.log("Something went wrong: " + error.message);
