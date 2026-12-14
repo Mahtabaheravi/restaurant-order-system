@@ -3,8 +3,8 @@
     "id": "TBL-01",
     "number": 1,
     "capacity": 2,
-    "status": "free",
-    "currentOrderId": null
+    "status": "occupied",
+    "currentOrderId": "ORD-0001"
   },
   {
     "id": "TBL-02",

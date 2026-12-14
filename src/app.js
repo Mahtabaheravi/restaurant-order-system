@@ -109,14 +109,14 @@ async function startApp() {
                 break;
 
             case "3":
-                if (checkAccess(["manager", "admin", "cashier", "staff"])) {
-                    await openModule("./modules/orders/orderService.js");
+               if (checkAccess(["manager", "admin", "cashier", "staff"])) {
+                    await openModule("./modules/orders/orderInterface.js");
                 }
                 break;
 
             case "4":
                 if (checkAccess(["manager", "admin", "kitchen"])) {
-                    await openModule("./modules/kitchen/kitchenService.js");
+                    await openModule("./modules/kitchen/kitchenInterface.js");
                 }
                 break;
 
@@ -128,7 +128,7 @@ async function startApp() {
 
             case "6":
                 if (checkAccess(["manager", "admin"])) {
-                    await openModule("./modules/reports/reportService.js");
+                    await openModule("./modules/reports/reportInterface.js");
                 }
                 break;
 

@@ -1,0 +1,24 @@
+[
+    {
+        "id": "ORD-0001",
+        "tableId": "TBL-01",
+        "items": [
+            {
+                "itemId": "ITM-0001",
+                "name": "Chicken Burger",
+                "price": 350,
+                "quantity": 3,
+                "notes": "No oniom"
+            }
+        ],
+        "status": "served",
+        "subtotal": 1050,
+        "createdAt": "2026-12-13T14:52:31.612Z",
+        "updatedAt": "2026-12-13T15:17:36.287Z",
+        "cancelledAt": null,
+        "cancellationReason": null,
+        "preparingAt": "2026-12-13T15:17:05.681Z",
+        "readyAt": "2026-12-13T15:17:20.243Z",
+        "servedAt": "2026-12-13T15:17:36.287Z"
+    }
+]

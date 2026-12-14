@@ -1,5 +1,6 @@
 import { readData, writeData } from "../../utils/fileManager.js";
 import { generateId } from "../../utils/idGenerator.js";
+import {getOrderById, calculateOrderTotal} from "../orders/orderService.js";
 import { printBill, printAllBills } from "./billPrinter.js";
 const FILE_NAME = "bills.json";
 const TAX_PERCENT = 5;
@@ -53,35 +54,37 @@ export function getBillById(id) {
     return bills.find(bill => bill.id === id) || null;
 }
 // Get bill by order ID
+// Get bill by order ID
 export function getBillByOrderId(orderId) {
     const bills = readBills();
-    return bills.find(bill => bill.orderId === orderId) || null;
+    return bills.find(bill => String(bill.orderId) === String(orderId)) || null;
 }
 // Create a new bill
 // Supports createBill(orderId, subtotal)
 // Also supports createBill({ orderId, subtotal })
-export function createBill(orderData, subtotal) {
+// Create a new bill using an existing order
+export function createBill(orderId) {
+    const order = getOrderById(orderId);
+    if (!order) {
+        throw new Error("Order not found");
+    }
+    if (order.status === "cancelled") {
+        throw new Error("Cannot create a bill for a cancelled order");
+    }
+    //automatically calculate subtotal from the order
+    const subtotal = calculateOrderTotal(order);
+    if (subtotal <= 0) {
+        throw new Error("Cannot create a bill for an empty order");
+    }
     const bills = readBills();
-    let orderId;
-    if (orderData !== null && typeof orderData === "object" && !Array.isArray(orderData)
-    ) {
-        orderId = orderData.orderId;
-        subtotal = orderData.subtotal;
-    } else {
-        orderId = orderData;
-    }
-    if ((typeof orderId !== "string" && typeof orderId !== "number") || String(orderId).trim() === "") {
-        throw new Error("Valid order ID is required");
-    }
-    if (typeof subtotal !== "number" || !Number.isFinite(subtotal) || subtotal <= 0) {
-        throw new Error("Subtotal must be a positive number");
-    }
-    const existingBill = bills.find(bill => String(bill.orderId) === String(orderId));
+    //prevent duplicate bills
+    const existingBill = bills.find(bill => String(bill.orderId) === String(order.id));
     if (existingBill) {
         throw new Error("A bill already exists for this order");
     }
     const newBill = {id: generateId("BILL", bills),
-        orderId, subtotal: roundMoney(subtotal),
+        orderId: order.id,
+        subtotal: roundMoney(subtotal),
         discountPercent: 0,
         discountAmount: 0,
         taxPercent: TAX_PERCENT,
@@ -98,7 +101,7 @@ export function createBill(orderData, subtotal) {
     saveBills(bills);
     return newBill;
 }
-// Apply discount
+//apply discount
 export function applyDiscount(billId, discountPercent) {
     const bills = readBills();
     const bill = bills.find(bill => bill.id === billId);
@@ -180,11 +183,11 @@ export async function run(rl) {
         console.log("\n========== BILL DETAILS ==========");
         console.log(`Bill ID: ${bill.id}`);
         console.log(`Order ID: ${bill.orderId}`);
-        console.log(`Subtotal: $${bill.subtotal}`);
-        console.log(`Discount: $${bill.discountAmount} (${bill.discountPercent}%)`);
-        console.log(`Tax: $${bill.taxAmount} (${bill.taxPercent}%)`);
-        console.log(`Tip: $${bill.tip}`);
-        console.log(`Total: $${bill.total}`);
+        console.log(`Subtotal: AFN${bill.subtotal}`);
+        console.log(`Discount: ${bill.discountAmount} AFN (${bill.discountPercent}%)`);
+        console.log(`Tax: ${bill.taxAmount} AFN (${bill.taxPercent}%)`);
+        console.log(`Tip: ${bill.tip} AFN`);
+        console.log(`Total: ${bill.total} AFN`);
         console.log(`Status: ${bill.status}`);
         console.log(`Payment Method: ${bill.paymentMethod || "Not paid"}`);
         console.log("==================================");
@@ -217,19 +220,15 @@ export async function run(rl) {
                     break;
                 }
                 case "2": {
-                    const orderId = await ask("Enter Order ID: ");
-                    const subtotal = Number(await ask("Enter Subtotal: "));
-
-                    const bill = createBill(orderId, subtotal);
-
-                    console.log("\nBill created successfully!");
-                    showBill(bill);
+                     const orderId = await ask("Enter Order ID: ");
+                     const bill = createBill(orderId);
+                     console.log("\nBill created successfully!");
+                     showBill(bill);
                     break;
                 }
                 case "3": {
                     const id = await ask("Enter Bill ID: ");
                     const bill = getBillById(id);
-
                     if (bill) {
                         showBill(bill);
                     } else {
@@ -242,9 +241,7 @@ export async function run(rl) {
                     const discount = Number(
                         await ask("Enter Discount Percentage: ")
                     );
-
                     const bill = applyDiscount(id, discount);
-
                     if (bill) {
                         console.log("\nDiscount applied successfully!");
                         showBill(bill);
@@ -255,9 +252,7 @@ export async function run(rl) {
                 }
                 case "5": {
                     const id = await ask("Enter Bill ID: ");
-                    const tax = Number(
-                        await ask("Enter Tax Percentage: ")
-                    );
+                    const tax = Number(await ask("Enter Tax Percentage: "));
                     const bill = applyTax(id, tax);
                     if (bill) {
                         console.log("\nTax updated successfully!");
@@ -315,7 +310,6 @@ export async function run(rl) {
                     printBill(id);
                     break;
                 }
-
                 case "10": {
                     printAllBills();
                     break;
@@ -324,7 +318,7 @@ export async function run(rl) {
                     console.log("\nReturning to Main Menu...");
                     return;
                 default:
-                    console.log("\nInvalid option. Select 1-9.");
+                    console.log("\nInvalid option. Select 1-11");
             }
         } catch (error) {
             console.log("\nError:", error.message);
