@@ -28,5 +28,20 @@
         "paymentMethod": null,
         "createdAt": "2026-12-07T08:21:28.330Z",
         "paidAt": null
+    },
+    {
+        "id": "BILL-0003",
+        "orderId": "ORD-0001",
+        "subtotal": 1050,
+        "discountPercent": 10,
+        "discountAmount": 105,
+        "taxPercent": 5,
+        "taxAmount": 47.25,
+        "tip": 0,
+        "total": 992.25,
+        "status": "unpaid",
+        "paymentMethod": null,
+        "createdAt": "2026-12-14T07:34:53.177Z",
+        "paidAt": null
     }
 ]

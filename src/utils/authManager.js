@@ -16,11 +16,11 @@ export function login(username, password) {
             message: "Invalid username or password."
         };
     }
-    if (!["manager", "cashier"].includes(user.role)) {
-        return {
-            success: false,
-            message: "Invalid user role."
-        };
+    if (!["manager", "admin", "staff", "cashier", "kitchen"].includes(user.role)) {
+    return {
+        success: false,
+        message: "Invalid user role."
+    };
     }
     currentUser = { id: user.id, username: user.username, role: user.role};
     return {
